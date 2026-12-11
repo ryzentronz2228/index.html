@@ -17,25 +17,19 @@ body {
   isolation:isolate;
 }
 /* Fixed background layer works on mobile browsers too */
-body::before {
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  pointer-events:none;
-  background-image:url("hospital-background.jpg");
-  background-size:cover;
-  background-position:center center;
-  background-repeat:no-repeat;
-  opacity:.48;
-}
 header { position:relative; z-index:1; background:var(--navy); color:white; padding:24px 16px; text-align:center; }
 header h1 { margin:0 0 7px; font-size:25px; }
 header p { margin:0; opacity:.9; font-size:14px; }
-main { position:relative; z-index:1; width:min(920px,94%); margin:22px auto 40px; }
+main {
+  position:relative;
+  isolation:isolate;
+  width:min(920px,94%);
+  margin:22px auto 40px;
+  padding:12px;
+}
 /* Semi-transparent search panel lets the hospital photo show behind it */
-.card { background:rgba(255,255,255,.94); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 3px 14px rgba(15,23,42,.07); }
-#drugSearchCard { background:rgba(255,255,255,.70); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); }
+.card { background:linear-gradient(rgba(255,255,255,.48),rgba(255,255,255,.48)),url("hospital-background.jpg") center center / cover no-repeat; border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 3px 14px rgba(15,23,42,.07); }
+#drugSearchCard, #doseCalculatorCard { background-image:linear-gradient(rgba(255,255,255,.42),rgba(255,255,255,.42)),url("hospital-background.jpg"); background-position:center center; background-size:cover; background-repeat:no-repeat; }
 h2 { margin:0 0 14px; color:var(--navy); font-size:20px; }
 input, select { width:100%; padding:13px; border:1px solid #cbd5e1; border-radius:9px; font-size:16px; background:white; }
 input:focus,select:focus { outline:2px solid #93c5fd; border-color:var(--blue); }
