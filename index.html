@@ -8,12 +8,34 @@
 <style>
 :root { --navy:#123c69; --blue:#1d5f91; --teal:#087f8c; --bg:#f1f5f9; --ink:#172b4d; --muted:#64748b; }
 * { box-sizing:border-box; }
-body { margin:0; font-family:Arial,Helvetica,sans-serif; color:var(--ink); background-color:var(--bg); background-image:linear-gradient(rgba(241,245,249,.86), rgba(241,245,249,.86)), url("hospital-background.jpg"); background-size:cover; background-position:center center; background-repeat:no-repeat; background-attachment:fixed; }
-header { background:var(--navy); color:white; padding:24px 16px; text-align:center; }
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  position:relative;
+  isolation:isolate;
+}
+/* Fixed background layer works on mobile browsers too */
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:url("hospital-background.jpg");
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+  opacity:.48;
+}
+header { position:relative; z-index:1; background:var(--navy); color:white; padding:24px 16px; text-align:center; }
 header h1 { margin:0 0 7px; font-size:25px; }
 header p { margin:0; opacity:.9; font-size:14px; }
-main { width:min(920px,94%); margin:22px auto 40px; }
-.card { background:white; border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 3px 14px rgba(15,23,42,.07); }
+main { position:relative; z-index:1; width:min(920px,94%); margin:22px auto 40px; }
+/* Semi-transparent search panel lets the hospital photo show behind it */
+.card { background:rgba(255,255,255,.94); border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 3px 14px rgba(15,23,42,.07); }
+#drugSearchCard { background:rgba(255,255,255,.70); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); }
 h2 { margin:0 0 14px; color:var(--navy); font-size:20px; }
 input, select { width:100%; padding:13px; border:1px solid #cbd5e1; border-radius:9px; font-size:16px; background:white; }
 input:focus,select:focus { outline:2px solid #93c5fd; border-color:var(--blue); }
@@ -29,7 +51,7 @@ button:hover { filter:brightness(.95); }
 .result { display:none; background:#ecfeff; border:1px solid #a5f3fc; border-radius:10px; padding:15px; margin-top:15px; }
 .result strong { display:block; font-size:22px; color:#075985; margin:5px 0 12px; }
 .warning { background:#fff7ed; border-left:4px solid #f59e0b; padding:12px; border-radius:7px; color:#7c2d12; font-size:13px; line-height:1.5; margin-top:14px; }
-footer { text-align:center; color:var(--muted); font-size:12px; padding:10px 0 25px; }
+footer { position:relative; z-index:1; text-align:center; color:var(--muted); font-size:12px; padding:10px 0 25px; }
 @media(min-width:650px) { .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; } button { width:auto; } }
 </style>
 </head>
@@ -39,7 +61,7 @@ footer { text-align:center; color:var(--muted); font-size:12px; padding:10px 0 2
   <p>Search the hospital drug list and use the paediatric dose calculator</p>
 </header>
 <main>
-  <section class="card">
+  <section class="card" id="drugSearchCard">
     <h2>Drug Search</h2>
     <input id="searchInput" type="search" placeholder="Enter drug name (e.g. amoxicillin)" autocomplete="off">
     <p class="hint">Search by generic name or brand name. Available strengths/forms are shown as supplied in the hospital list.</p>
