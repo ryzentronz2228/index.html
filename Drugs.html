@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123c69">
+<title>Hospital Drug Information</title>
+<style>
+:root { --navy:#123c69; --blue:#1d5f91; --teal:#087f8c; --bg:#f1f5f9; --ink:#172b4d; --muted:#64748b; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:Arial,Helvetica,sans-serif; background:var(--bg); color:var(--ink); }
+header { background:var(--navy); color:white; padding:24px 16px; text-align:center; }
+header h1 { margin:0 0 7px; font-size:25px; }
+header p { margin:0; opacity:.9; font-size:14px; }
+main { width:min(920px,94%); margin:22px auto 40px; }
+.card { background:white; border-radius:14px; padding:20px; margin-bottom:18px; box-shadow:0 3px 14px rgba(15,23,42,.07); }
+h2 { margin:0 0 14px; color:var(--navy); font-size:20px; }
+input, select { width:100%; padding:13px; border:1px solid #cbd5e1; border-radius:9px; font-size:16px; background:white; }
+input:focus,select:focus { outline:2px solid #93c5fd; border-color:var(--blue); }
+.hint { color:var(--muted); font-size:13px; line-height:1.5; }
+#drugResults { margin-top:14px; display:grid; gap:10px; }
+.drug { border:1px solid #e2e8f0; border-radius:10px; padding:13px; }
+.drug-name { font-weight:700; color:var(--navy); margin-bottom:5px; }
+.drug-strength { color:#475569; font-size:14px; }
+a.file-link { display:inline-block; margin-top:9px; color:#075985; font-weight:700; font-size:14px; }
+label { display:block; font-weight:700; margin:12px 0 7px; font-size:14px; }
+button { background:var(--teal); color:white; border:0; border-radius:9px; padding:13px 18px; font-size:16px; font-weight:700; margin-top:13px; cursor:pointer; width:100%; }
+button:hover { filter:brightness(.95); }
+.result { display:none; background:#ecfeff; border:1px solid #a5f3fc; border-radius:10px; padding:15px; margin-top:15px; }
+.result strong { display:block; font-size:22px; color:#075985; margin:5px 0 12px; }
+.warning { background:#fff7ed; border-left:4px solid #f59e0b; padding:12px; border-radius:7px; color:#7c2d12; font-size:13px; line-height:1.5; margin-top:14px; }
+footer { text-align:center; color:var(--muted); font-size:12px; padding:10px 0 25px; }
+@media(min-width:650px) { .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; } button { width:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hospital Drug Information</h1>
+  <p>Search the hospital drug list and use the paediatric dose calculator</p>
+</header>
+<main>
+  <section class="card">
+    <h2>Drug Search</h2>
+    <input id="searchInput" type="search" placeholder="Enter drug name (e.g. amoxicillin)" autocomplete="off">
+    <p class="hint">Search by generic name or brand name. Available strengths/forms are shown as supplied in the hospital list.</p>
+    <div id="drugResults" aria-live="polite"></div>
+  </section>
+
+  <section class="card">
+    <h2>Paediatric Dose Calculator – Paracetamol</h2>
+    <p class="hint">Paracetamol syrup concentration: <b>125 mg/5 mL</b> (25 mg/mL). Enter the child's weight to calculate the dose in mg and the corresponding volume in mL.</p>
+    <label for="weight">Child's body weight (kg)</label>
+    <input id="weight" type="number" min="0.1" max="150" step="0.1" placeholder="Enter weight in kg">
+    <button type="button" id="calculateBtn">Calculate dose</button>
+    <div class="result" id="doseResult" aria-live="polite">
+      <div>Required paracetamol dose per dose</div>
+      <strong id="doseMg">— mg</strong>
+      <div>Paracetamol syrup volume per dose</div>
+      <strong id="doseMl">— mL</strong>
+      <div class="hint" id="calculationText"></div>
+    </div>
+    <div class="warning">
+      Educational calculation only: programmed formula is 15 mg/kg <b>per dose</b>, using the concentration supplied (125 mg/5 mL). This page does not determine dosing frequency, treatment duration, or maximum daily dose. Confirm the prescribed dose, interval, maximum daily amount, age suitability, indication, and patient-specific factors with the hospital paediatric formulary/product label and a qualified clinician before use. Do not use this calculator alone to prescribe or administer medicine.
+    </div>
+  </section>
+  <footer>Hospital Drug Information – educational reference model</footer>
+</main>
+<script>
+const drugs = [{"name": "Acelofenac", "strength": "Tablet 100 mg"}, {"name": "Acetazolamide", "strength": "Tablet 250 mg"}, {"name": "Acyclovir", "strength": "Tablet 200 mg; Injection 250 mg"}, {"name": "Albendazole", "strength": "400 mg"}, {"name": "Alprazolam", "strength": "Tablet 0.5 mg"}, {"name": "Ambroxol", "strength": "Strength not specified"}, {"name": "Amikacin", "strength": "Injection 100 mg, 500 mg"}, {"name": "Amitriptyline", "strength": "25 mg"}, {"name": "Amlodipine", "strength": "Tablet 5 mg"}, {"name": "Amoxicillin", "strength": "Capsule 250 mg; Injection"}, {"name": "Amoxicillin + Clavulanic Acid", "strength": "Tablet 625 mg"}, {"name": "Ampicillin", "strength": "500 mg"}, {"name": "Artesunate", "strength": "Injection 120 mg"}, {"name": "Aspirin", "strength": "150 mg"}, {"name": "Atenolol", "strength": "Strength not specified"}, {"name": "Atorvastatin (Atorvas)", "strength": "10 mg"}, {"name": "Atropine", "strength": "Injection"}, {"name": "Azathioprine", "strength": "50 mg"}, {"name": "Azithromycin", "strength": "500 mg"}, {"name": "Baclofen", "strength": "Tablet 10 mg"}, {"name": "B Complex", "strength": "Strength not specified"}, {"name": "Betahistine", "strength": "Tablet 8 mg, 16 mg"}, {"name": "Betamethasone", "strength": "Strength not specified"}, {"name": "Bisacodyl", "strength": "Strength not specified"}, {"name": "Budesonide", "strength": "Strength not specified"}, {"name": "Cabergoline", "strength": "Tablet 0.5 mg"}, {"name": "Calcium", "strength": "300 mg"}, {"name": "Calcium Gluconate", "strength": "Strength not specified"}, {"name": "Carbamazepine", "strength": "Strength not specified"}, {"name": "Carbetocin", "strength": "Injection 100 mcg"}, {"name": "Cefixime", "strength": "Tablet 200 mg"}, {"name": "Cefoperazone + Sulbactam", "strength": "Strength not specified"}, {"name": "Cefotaxime", "strength": "250 mg, 500 mg, 1 g"}, {"name": "Ceftriaxone", "strength": "500 mg, 1 g"}, {"name": "Cephalexin", "strength": "250 mg"}, {"name": "Cetirizine", "strength": "Tablet 10 mg"}, {"name": "Chloroquine", "strength": "Tablet 250 mg"}, {"name": "Chlorpheniramine", "strength": "Tablet 4 mg"}, {"name": "Chymoral Forte (Trypsin + Chymotrypsin)", "strength": "1,00,000 Armour units (1:6)"}, {"name": "Ciprofloxacin", "strength": "Tablet 200 mg; Injection 200 mg"}, {"name": "Cinnarizine", "strength": "Tablet 25 mg"}, {"name": "Clindamycin", "strength": "Strength not specified"}, {"name": "Clobazam", "strength": "Strength not specified"}, {"name": "Clonazepam", "strength": "Strength not specified"}, {"name": "Clopidogrel (Clopilet)", "strength": "Tablet 75 mg"}, {"name": "Clotrimazole", "strength": "Cream 2%"}, {"name": "Cyclophosphamide", "strength": "Strength not specified"}, {"name": "Dapagliflozin", "strength": "Tablet 5 mg, 10 mg"}, {"name": "Deflazacort", "strength": "Tablet 6 mg"}, {"name": "Dexamethasone", "strength": "Injection 8 mg/2 mL"}, {"name": "Dexmedetomidine", "strength": "Injection 50 mcg"}, {"name": "Dextromethorphan + Chlorpheniramine", "strength": "Syrup"}, {"name": "Diazepam", "strength": "Tablet 8 mg"}, {"name": "Diclofenac", "strength": "Tablet 50 mg; Injection 75 mg"}, {"name": "Dicyclomine", "strength": "Strength not specified"}, {"name": "Diethylcarbamazine", "strength": "Strength not specified"}, {"name": "Digoxin", "strength": "Tablet 0.25 mg"}, {"name": "Diltiazem", "strength": "Tablet 30 mg"}, {"name": "Dobutamine", "strength": "Strength not specified"}, {"name": "Dopamine", "strength": "Strength not specified"}, {"name": "Domperidone", "strength": "Tablet 10 mg"}, {"name": "Doxycycline", "strength": "Tablet 100 mg; Injection 100 mg"}, {"name": "Drotaverine", "strength": "Strength not specified"}, {"name": "Enalapril", "strength": "2.5 mg"}, {"name": "Enoxaparin", "strength": "Injection 40 mg"}, {"name": "Ephedrine", "strength": "Injection"}, {"name": "Erythromycin", "strength": "Tablet 250 mg"}, {"name": "Erythropoietin", "strength": "Strength not specified"}, {"name": "Escitalopram", "strength": "Tablet 10 mg"}, {"name": "Ferrous Sulphate + Folic Acid", "strength": "Strength not specified"}, {"name": "Fluconazole", "strength": "Tablet 150 mg"}, {"name": "Fluticasone", "strength": "Strength not specified"}, {"name": "Fluoxetine", "strength": "Tablet 20 mg"}, {"name": "Gabapentin", "strength": "Tablet 100 mg, 300 mg"}, {"name": "Gentamicin", "strength": "Injection 80 mg/2 mL"}, {"name": "Glibenclamide", "strength": "Tablet 5 mg"}, {"name": "Glimepiride", "strength": "1 mg"}, {"name": "Glipizide", "strength": "Strength not specified"}, {"name": "Griseofulvin", "strength": "Tablet 125 mg"}, {"name": "Haloperidol", "strength": "Tablet 5 mg"}, {"name": "Human Actrapid Insulin", "strength": "Strength not specified"}, {"name": "Human Mixtard Insulin", "strength": "Strength not specified"}, {"name": "Human Albumin", "strength": "Strength not specified"}, {"name": "Hydrocortisone", "strength": "Injection 100 mg"}, {"name": "Ibuprofen", "strength": "Strength not specified"}, {"name": "Imipenem", "strength": "Injection 500 mg, 1 g"}, {"name": "Iron Sucrose", "strength": "Strength not specified"}, {"name": "Isophane Insulin", "strength": "Strength not specified"}, {"name": "Isosorbide Dinitrate (Isordil)", "strength": "Strength not specified"}, {"name": "Itraconazole", "strength": "Strength not specified"}, {"name": "Ivabradine", "strength": "Strength not specified"}, {"name": "Ivermectin", "strength": "Strength not specified"}, {"name": "Ketamine", "strength": "Strength not specified"}, {"name": "Labetalol", "strength": "Tablet 100 mg"}, {"name": "Levosalbutamol", "strength": "Strength not specified"}, {"name": "Levosulpiride", "strength": "Strength not specified"}, {"name": "Levofloxacin", "strength": "Strength not specified"}, {"name": "Lidocaine", "strength": "Strength not specified"}, {"name": "Linezolid", "strength": "Strength not specified"}, {"name": "Loperamide", "strength": "Tablet 2 mg"}, {"name": "Lorazepam", "strength": "Injection 8 mg/2 mL"}, {"name": "Meropenem", "strength": "Injection 500 mg"}, {"name": "Metformin", "strength": "Tablet 500 mg"}, {"name": "Metoclopramide", "strength": "Strength not specified"}, {"name": "Metoprolol", "strength": "Tablet 25 mg"}, {"name": "Methotrexate", "strength": "Strength not specified"}, {"name": "Methyldopa", "strength": "Strength not specified"}, {"name": "Metronidazole", "strength": "Tablet 200 mg; Injection 500 mg"}, {"name": "Midazolam", "strength": "Strength not specified"}, {"name": "Misoprostol", "strength": "Strength not specified"}, {"name": "Moxifloxacin", "strength": "Strength not specified"}, {"name": "Multivitamin", "strength": "Strength not specified"}, {"name": "Mycophenolate Mofetil", "strength": "Tablet 500 mg"}, {"name": "N-Acetylcysteine (NAC)", "strength": "Tablet 600 mg; Injection"}, {"name": "Naltrexone", "strength": "Tablet 50 mg"}, {"name": "Nifedipine", "strength": "10 mg"}, {"name": "Nitrofurantoin", "strength": "Strength not specified"}, {"name": "Noradrenaline", "strength": "Strength not specified"}, {"name": "Norethisterone", "strength": "5 mcg"}, {"name": "Norfloxacin", "strength": "400 mg"}, {"name": "Octreotide", "strength": "Injection 100 mcg"}, {"name": "Ofloxacin", "strength": "Strength not specified"}, {"name": "Omeprazole", "strength": "Capsule 20 mg"}, {"name": "Ondansetron", "strength": "Injection 4 mg"}, {"name": "Oseltamivir", "strength": "Capsule 75 mg"}, {"name": "Oxytocin", "strength": "Strength not specified"}, {"name": "Pancreatin", "strength": "Strength not specified"}, {"name": "Papain + Urea Ointment", "strength": "Strength not specified"}, {"name": "Pantoprazole", "strength": "40 mg"}, {"name": "Paracetamol", "strength": "Strength not specified"}, {"name": "Pentoxifylline", "strength": "Tablet 400 mg"}, {"name": "Permethrin", "strength": "Cream 5% w/w"}, {"name": "Phenobarbital", "strength": "Strength not specified"}, {"name": "Pheniramine", "strength": "Strength not specified"}, {"name": "Phenytoin", "strength": "Tablet 100 mg; Injection"}, {"name": "Piperacillin + Tazobactam", "strength": "4.5 g"}, {"name": "Povidone Iodine", "strength": "Strength not specified"}, {"name": "Prazosin", "strength": "Tablet 2 mg"}, {"name": "Prednisolone", "strength": "5 mg"}, {"name": "Propranolol", "strength": "40 mg"}, {"name": "Progesterone", "strength": "Strength not specified"}, {"name": "Propofol", "strength": "Strength not specified"}, {"name": "Ranitidine", "strength": "150 mg"}, {"name": "Risperidone", "strength": "Strength not specified"}, {"name": "Salbutamol", "strength": "Strength not specified"}, {"name": "Serratiopeptidase", "strength": "10 mg"}, {"name": "Silver Sulfadiazine (SSD) Cream", "strength": "Strength not specified"}, {"name": "Sodium Valproate", "strength": "Strength not specified"}, {"name": "Tamsulosin", "strength": "Strength not specified"}, {"name": "Telmisartan", "strength": "40 mg"}, {"name": "Thiamine", "strength": "100 mcg"}, {"name": "Thyroxine", "strength": "100 mcg"}, {"name": "Torsemide", "strength": "Tablet 10 mg"}, {"name": "Tobramycin", "strength": "Ophthalmic Solution 0.3%"}, {"name": "Tramadol", "strength": "Strength not specified"}, {"name": "Tranexamic Acid", "strength": "Strength not specified"}, {"name": "Triamcinolone Acetonide", "strength": "Injection 40 mg"}, {"name": "Trihexyphenidyl", "strength": "Strength not specified"}, {"name": "Tetanus Toxoid (TT)", "strength": "Strength not specified"}, {"name": "TPH", "strength": "2 mg"}, {"name": "Ursodeoxycholic Acid (UDCA)", "strength": "Strength not specified"}, {"name": "Vancomycin", "strength": "Strength not specified"}, {"name": "Vildagliptin", "strength": "Strength not specified"}];
+const searchInput = document.getElementById("searchInput");
+const results = document.getElementById("drugResults");
+
+function renderDrugs(query) {
+  const q = query.trim().toLowerCase();
+  const matches = drugs.filter(d => (d.name + " " + d.strength).toLowerCase().includes(q));
+  results.innerHTML = "";
+  if (!q) {
+    results.innerHTML = '<p class="hint">Start typing to search the 163 medicines.</p>';
+    return;
+  }
+  if (!matches.length) {
+    results.innerHTML = '<p class="hint">No matching medicine found. Check the spelling.</p>';
+    return;
+  }
+  matches.forEach(d => {
+    const item = document.createElement("div");
+    item.className = "drug";
+    const name = document.createElement("div");
+    name.className = "drug-name";
+    name.textContent = d.name;
+    const strength = document.createElement("div");
+    strength.className = "drug-strength";
+    strength.textContent = d.strength;
+    item.appendChild(name);
+    item.appendChild(strength);
+    if (d.name === "Amoxicillin") {
+      const link = document.createElement("a");
+      link.className = "file-link";
+      link.href = amoxicillinFile;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View Amoxicillin File";
+      item.appendChild(link);
+    }
+    results.appendChild(item);
+  });
+}
+searchInput.addEventListener("input", () => renderDrugs(searchInput.value));
+renderDrugs("");
+
+document.getElementById("calculateBtn").addEventListener("click", () => {
+  const weight = Number(document.getElementById("weight").value);
+  const result = document.getElementById("doseResult");
+  if (!Number.isFinite(weight) || weight <= 0) {
+    alert("Please enter a valid body weight in kg.");
+    result.style.display = "none";
+    return;
+  }
+  const doseMg = weight * 15;
+  const doseMl = doseMg / 25;
+  document.getElementById("doseMg").textContent = doseMg.toFixed(1) + " mg";
+  document.getElementById("doseMl").textContent = doseMl.toFixed(2) + " mL";
+  document.getElementById("calculationText").textContent =
+    weight + " kg × 15 mg/kg = " + doseMg.toFixed(1) +
+    " mg; " + doseMg.toFixed(1) + " mg ÷ 25 mg/mL = " + doseMl.toFixed(2) + " mL.";
+  result.style.display = "block";
+});
+</script>
+</body>
+</html>
